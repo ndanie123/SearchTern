@@ -10,6 +10,11 @@ Rules:
 - If a change is reverted, add a new entry saying so — don't delete the old one.
 
 ---
+## 2026-12-25 — Landing walkthrough flows continuously on mobile
+
+On phones the feature copy sat still under the pinned window while ~200px of empty space stayed below it (longest on the tracker), then jumped. Features now follow each other directly, the active one is whichever sits just under the window, the tracker cycles its stages on its own timer, copy fades into the window instead of being cut, and swipes on the preview scroll the page. AI-assisted; checked with tsc, eslint (0 errors), build, a 10px-step scroll audit at 390×844 and 375×667 (active copy never under the window, largest gap 237px → 96px, walkthrough 4489px → 2150px), and desktop screenshots at 1440×900 unchanged.
+Files: `frontend/src/pages/Landing.tsx`, `frontend/src/styles/landing.css`, `pr.md`
+
 ## 2026-12-24 — /for-you email links open the For You drawer
 
 Match-email and unsubscribe-page links hit a Vercel 404 because `/for-you` had no rewrite, and the client redirect never opened the drawer. Added the rewrite, redirected to `/jobs?forYou=1`, and made Jobs open the drawer from that param and clear it on close. AI-assisted; verified with lint, tsc, build, backend tests, and local browser checks (signed in and out); not checked on a Vercel deployment.

@@ -88,8 +88,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-feature,
-  .lp-feature-copy {
+  .lp-feature {
     transition: none;
   }
 }
@@ -2033,7 +2032,21 @@
     z-index: 20;
     padding: 0.25rem 0 0.6rem;
     background: var(--header-bg);
-    box-shadow: 0 14px 20px -22px rgba(23, 43, 77, 0.5);
+  }
+
+  /* Copy scrolling up dissolves into the window instead of being cut off at a
+     hard edge, so the features read as one continuous column. Its 24px height
+     must match STACKED_DOCK_GAP in Landing.tsx, so the active copy, which
+     starts below that line, is never faded. */
+  .lp-visual::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    right: 0;
+    left: 0;
+    height: 24px;
+    background: linear-gradient(var(--header-bg), transparent);
+    pointer-events: none;
   }
 
   .lp-visual-sticky {
@@ -2047,19 +2060,21 @@
     height: min(440px, 50svh);
   }
 
-  /* The panels scroll on a phone; let the page take over once a panel reaches
-     its end instead of stopping the swipe dead. */
+  /* The window covers half the screen, so most swipes start on it. Keep the
+     panels from scrolling vertically so every swipe moves the page; the board's
+     own horizontal strip still scrolls sideways. */
   .lp-panel {
+    overflow: hidden;
     overscroll-behavior: auto;
   }
 
-  /* The last copy stays docked until the window has left the screen: the
-     window's sticky range (the grid) ends the copy's height (--lp-tail, plus
-     the dock gap and paddings) before the features do. The section's padding
-     absorbs that overhang so the next section never overlaps it. Both
-     variables are measured in Landing.tsx. */
+  /* The window leaves the screen before the last copy could slide under it:
+     the window's sticky range (the grid) ends the copy's height (--lp-tail,
+     measured in Landing.tsx, plus the dock gap and paddings) before the
+     features do. The section's padding absorbs that overhang, so the next
+     section starts right after the last copy. */
   .lp-walkthrough {
-    padding-bottom: calc(var(--lp-tail, 0px) + 88px + 2rem);
+    padding-bottom: calc(var(--lp-tail, 0px) + 88px);
   }
 
   .lp-features {
@@ -2067,10 +2082,17 @@
     margin-bottom: calc(-1 * (var(--lp-tail, 0px) + 88px));
   }
 
-  .lp-feature {
-    min-height: 72svh;
+  /* Features sit directly one after another, so the next one is always
+     coming up under the current one: no empty stretch below the copy and no
+     scroll where nothing moves. The active feature is the one just below the
+     window (Landing.tsx), and the window changes as each copy reaches it. */
+  .lp-feature,
+  .lp-feature-tracker {
+    min-height: 0;
     justify-content: flex-start;
-    padding: 1.25rem 0 2rem;
+    /* 2rem on top clears the 24px fade under the window, so the first
+       feature's copy starts in view rather than under the fade. */
+    padding: 2rem 0 1.25rem;
     opacity: 0.6;
   }
 
@@ -2078,24 +2100,6 @@
     opacity: 1;
   }
 
-  .lp-feature-tracker {
-    min-height: 120svh;
-  }
-
-  /* Each feature's copy docks just below the pinned window while its feature
-     scrolls by, so the active copy is never under the window. The 16px gap
-     must match STACKED_DOCK_GAP in Landing.tsx. */
-  .lp-feature-copy {
-    position: sticky;
-    top: calc(var(--lp-sticky-h, 50svh) + 16px);
-    transition: opacity 200ms ease-out;
-  }
-
-  /* A copy the reader has moved past slides under the window; fade it out so
-     its lines are not sliced at the window's edge. */
-  .lp-feature.is-past .lp-feature-copy {
-    opacity: 0;
-  }
 
   .lp-feature-title {
     font-size: clamp(1.85rem, 6.5vw, 2.4rem);
